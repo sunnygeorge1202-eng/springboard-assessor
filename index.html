@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Springboard Talent — Assessor Tool</title>
+<style>
+/* ── Tokens ── */
+:root {
+  --teal:#085041; --teal-mid:#1D9E75; --teal-light:#E1F5EE; --teal-pale:#F0FAF6;
+  --gold:#8B6914; --gold-light:#FEF9EC; --gold-mid:#D4A017;
+  --red:#B71C1C; --red-light:#FDECEA;
+  --blue:#1565C0; --blue-light:#E8F0FE;
+  --green:#1B5E20; --green-light:#D4EDDA;
+  --amber:#E65100; --amber-light:#FFF3E0;
+  --ink:#1a1a1a; --ink-mid:#444; --ink-muted:#777; --ink-faint:#aaa;
+  --border:#DDE3DE; --border-strong:#B5C4B8;
+  --surface:#FFFFFF; --surface-soft:#F6F8F6; --surface-mid:#EEF2EE;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono','Fira Mono',monospace;
+  --r:8px; --r-lg:14px; --r-xl:20px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.05);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.12),0 8px 32px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--surface-soft);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── Layout ── */
+.app{max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0 1rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.logo-mark{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.04em;text-transform:uppercase}
+.logo-mark span{color:var(--ink-muted);font-weight:400;text-transform:none;letter-spacing:0}
+.screen-badge{font-size:11px;font-weight:600;color:var(--ink-muted);background:var(--surface-mid);padding:4px 10px;border-radius:20px;letter-spacing:.04em}
+
+/* ── Screen management ── */
+.screen{display:none}.screen.active{display:block}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.75rem 2rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+.card-title{font-size:18px;font-weight:700;color:var(--teal);margin-bottom:.35rem;letter-spacing:-.02em}
+.card-sub{font-size:13px;color:var(--ink-muted);line-height:1.6;margin-bottom:1.25rem}
+
+/* ── Section labels ── */
+.pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:.75rem}
+.pill-teal{background:var(--teal-light);color:var(--teal)}
+.pill-gold{background:var(--gold-light);color:var(--gold)}
+.pill-blue{background:var(--blue-light);color:var(--blue)}
+.pill-red{background:var(--red-light);color:var(--red)}
+.pill-green{background:var(--green-light);color:var(--green)}
+
+/* ── Typography ── */
+.h1{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1.25;margin-bottom:.5rem}
+.h2{font-size:20px;font-weight:700;color:var(--teal);letter-spacing:-.02em;margin-bottom:.35rem}
+.h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:.25rem}
+.body{font-size:14px;color:var(--ink-mid);line-height:1.65}
+.note{font-size:13px;color:var(--ink-muted);line-height:1.6;font-style:italic;padding:10px 14px;background:var(--surface-soft);border-left:3px solid var(--teal-mid);border-radius:0 var(--r) var(--r) 0;margin:.75rem 0}
+.warn{font-size:13px;color:var(--amber);line-height:1.6;padding:10px 14px;background:var(--amber-light);border-left:3px solid var(--amber);border-radius:0 var(--r) var(--r) 0;margin:.75rem 0}
+
+/* ── Form fields ── */
+.field-group{margin-bottom:1.1rem}
+.field-label{font-size:11px;font-weight:600;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.field-hint{font-size:12px;color:var(--ink-faint);margin-top:3px;line-height:1.5}
+input[type=text],input[type=email],select,textarea{
+  width:100%;font-family:var(--font-sans);font-size:14px;padding:10px 13px;
+  border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface);color:var(--ink);outline:none;
+  transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.two-col,.three-col{grid-template-columns:1fr}}
+
+/* ── Buttons ── */
+.btn{font-family:var(--font-sans);font-size:14px;font-weight:600;border:none;border-radius:var(--r);padding:11px 22px;cursor:pointer;transition:all .15s;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:var(--teal-mid)}
+.btn-secondary{background:var(--surface);color:var(--ink-mid);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--teal-mid);color:var(--teal)}
+.btn-gold{background:var(--gold-mid);color:#fff}.btn-gold:hover{opacity:.9}
+.btn-ghost{background:none;color:var(--ink-muted);padding:8px 12px}.btn-ghost:hover{color:var(--ink)}
+.btn-sm{font-size:12px;padding:7px 14px}
+.btn-lg{font-size:15px;padding:14px 28px}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:1.25rem}
+
+/* ── Progress bar ── */
+.prog-wrap{margin-bottom:1.5rem}
+.prog-track{height:4px;background:var(--border);border-radius:2px}
+.prog-fill{height:4px;background:var(--teal-mid);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);margin-bottom:6px}
+
+/* ── Score selector ── */
+.score-row{display:flex;gap:8px;margin:.5rem 0 .25rem}
+.score-btn{width:46px;height:46px;border-radius:var(--r);border:2px solid var(--border);background:var(--surface);font-size:18px;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--font-sans);display:flex;align-items:center;justify-content:center}
+.score-btn:hover{border-color:var(--teal-mid)}
+.score-btn.sel-1{background:var(--red-light);border-color:var(--red);color:var(--red)}
+.score-btn.sel-2{background:var(--amber-light);border-color:var(--amber);color:var(--amber)}
+.score-btn.sel-3{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.score-btn.sel-4{background:var(--teal-light);border-color:var(--teal-mid);color:var(--teal)}
+.score-btn.sel-5{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.score-legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:.35rem}
+.score-lbl{font-size:11px;color:var(--ink-muted)}
+
+/* ── Competency nav ── */
+.comp-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.comp-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;color:var(--ink-muted)}
+.comp-dot:hover{border-color:var(--teal-mid)}
+.comp-dot.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.comp-dot.scored-3,.comp-dot.scored-4,.comp-dot.scored-5{background:var(--teal-light);border-color:var(--teal-mid);color:var(--teal)}
+.comp-dot.scored-1{background:var(--red-light);border-color:var(--red);color:var(--red)}
+.comp-dot.scored-2{background:var(--amber-light);border-color:var(--amber);color:var(--amber)}
+.comp-dot-label{font-size:11px;color:var(--ink-muted);margin-left:4px;white-space:nowrap}
+
+/* ── Question card ── */
+.q-card{background:var(--teal-pale);border:1px solid var(--teal-light);border-radius:var(--r-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.q-num{font-size:11px;font-weight:700;color:var(--teal-mid);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.q-text{font-size:15px;font-weight:500;color:var(--teal);line-height:1.5}
+.q-probes{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--teal-light)}
+.q-probe-title{font-size:11px;font-weight:700;color:var(--teal-mid);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.probe-item{font-size:13px;color:var(--ink-mid);line-height:1.5;padding:3px 0 3px 14px;position:relative}
+.probe-item::before{content:"→";position:absolute;left:0;color:var(--teal-mid);font-size:11px;top:4px}
+
+/* ── Observe panel ── */
+.observe-panel{background:var(--gold-light);border:1px solid #E8D48A;border-radius:var(--r-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.observe-title{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+.observe-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:.6rem}
+.observe-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.observe-text{font-size:13px;color:var(--ink-mid);line-height:1.5}
+.observe-text strong{color:var(--ink);font-weight:600}
+
+/* ── Verb log ── */
+.verb-log{background:var(--surface-mid);border:1px dashed var(--border-strong);border-radius:var(--r);padding:1rem 1.25rem}
+.verb-log-title{font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.verb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.75rem;min-height:28px}
+.verb-chip{font-size:12px;padding:3px 10px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--ink-mid);cursor:pointer;display:flex;align-items:center;gap:5px}
+.verb-chip:hover{border-color:var(--red);color:var(--red)}
+.verb-chip span{font-size:10px;color:var(--ink-faint)}
+.verb-input-row{display:flex;gap:8px}
+.verb-input-row input{flex:1;font-size:13px;padding:7px 11px}
+.verb-ref{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.verb-ref-item{font-size:11px;color:var(--ink-muted);line-height:1.4}
+.verb-ref-item strong{color:var(--ink-mid)}
+
+/* ── Self-score table ── */
+.self-score-table{width:100%;border-collapse:collapse}
+.self-score-table th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;border-bottom:2px solid var(--border)}
+.self-score-table td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
+.self-score-table tr:last-child td{border-bottom:none}
+.gap-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.gap-over{background:var(--amber-light);color:var(--amber)}
+.gap-under{background:var(--blue-light);color:var(--blue)}
+.gap-ok{background:var(--green-light);color:var(--green)}
+
+/* ── AI draft panel ── */
+.draft-panel{background:var(--surface);border:1.5px solid var(--teal-mid);border-radius:var(--r-lg);padding:1.5rem;margin-bottom:1.25rem}
+.draft-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.draft-status{font-size:12px;color:var(--teal);font-weight:500}
+.draft-section{margin-bottom:1.25rem}
+.draft-label{font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.draft-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-bottom:.4rem;background:var(--amber-light);color:var(--amber)}
+.edit-required{font-size:11px;color:var(--amber);margin-top:.25rem}
+
+/* ── Loading spinner ── */
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--teal-mid);border-radius:50%;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─────────────────────────────────────────────
+   REPORT STYLES  (one-page, print-optimised)
+───────────────────────────────────────────── */
+.report-shell{max-width:820px;margin:0 auto}
+
+.report-page{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:var(--shadow-lg);
+  font-family:var(--font-sans);
+}
+
+/* Header band */
+.rpt-header{
+  background:var(--teal);
+  padding:1.25rem 2rem;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:1rem;
+  align-items:center;
+}
+.rpt-brand{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.rpt-candidate{font-size:22px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.rpt-role{font-size:13px;color:rgba(255,255,255,.75);margin-top:3px}
+.rpt-verdict-box{text-align:center;background:rgba(255,255,255,.12);border-radius:var(--r);padding:.75rem 1.25rem;min-width:130px}
+.rpt-verdict-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.rpt-verdict-text{font-size:14px;font-weight:700;color:#fff}
+.verdict-now{color:#A8E6CF}
+.verdict-coaching{color:#FFD700}
+.verdict-not-yet{color:#FF8A80}
+
+/* Meta row */
+.rpt-meta{background:var(--surface-soft);padding:.6rem 2rem;display:flex;gap:2rem;border-bottom:1px solid var(--border);font-size:12px;color:var(--ink-muted)}
+.rpt-meta-item strong{color:var(--ink-mid);font-weight:600}
+
+/* Body */
+.rpt-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+
+/* Zone 1 — Human side */
+.rpt-zone1{padding:1.5rem 1.5rem 1.5rem 2rem;border-right:1px solid var(--border)}
+.rpt-zone-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:2px solid}
+.zone1-label{color:var(--teal);border-color:var(--teal-light)}
+.zone2-label{color:var(--blue);border-color:var(--blue-light)}
+
+.rpt-section{margin-bottom:1.25rem}
+.rpt-section:last-child{margin-bottom:0}
+.rpt-section-title{font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+.rpt-section-body{font-size:13px;color:var(--ink);line-height:1.7}
+.rpt-rohit{font-size:13px;color:var(--teal);line-height:1.7;font-style:italic;padding:.75rem;background:var(--teal-pale);border-radius:var(--r);border-left:3px solid var(--teal-mid)}
+.rpt-conditions{font-size:13px;color:var(--ink);line-height:1.7;padding:.75rem;background:var(--gold-light);border-radius:var(--r);border-left:3px solid var(--gold-mid)}
+
+/* Zone 2 — Evidence side */
+.rpt-zone2{padding:1.5rem 2rem 1.5rem 1.5rem}
+.rpt-score-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1.25rem}
+.rpt-score-table th{font-size:10px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border-bottom:1px solid var(--border);text-align:left}
+.rpt-score-table td{padding:6px 6px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.rpt-score-table tr:last-child td{border-bottom:none}
+.score-pill{display:inline-block;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;text-align:center;line-height:22px}
+.sp-1{background:var(--red-light);color:var(--red)}
+.sp-2{background:var(--amber-light);color:var(--amber)}
+.sp-3{background:var(--blue-light);color:var(--blue)}
+.sp-4{background:var(--teal-light);color:var(--teal)}
+.sp-5{background:var(--green-light);color:var(--green)}
+.rpt-comp-name{font-weight:600;color:var(--ink);display:block;font-size:12px}
+.rpt-comp-evidence{color:var(--ink-muted);font-size:11px;margin-top:1px}
+
+.rpt-verdict-section{background:var(--teal-pale);border:1px solid var(--teal-light);border-radius:var(--r);padding:.75rem;margin-bottom:1rem}
+.rpt-verdict-row{display:flex;align-items:center;gap:.75rem}
+.rpt-verdict-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.dot-green{background:#2E7D32}.dot-amber{background:#F57C00}.dot-red{background:#C62828}
+.rpt-verdict-rationale{font-size:12px;color:var(--ink-mid);line-height:1.5}
+.rpt-verdict-word{font-size:12px;font-weight:700;color:var(--teal)}
+
+/* Coaching section */
+.rpt-coaching{border-top:2px solid var(--border);padding:1rem 2rem;background:var(--surface-soft)}
+.rpt-coaching-label{font-size:10px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+.rpt-gap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.rpt-gap-item{text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.5rem .25rem}
+.rpt-gap-comp{font-size:10px;color:var(--ink-muted);margin-bottom:.25rem}
+.rpt-gap-scores{font-size:11px;font-weight:600;color:var(--ink-mid)}
+.rpt-gap-flag{font-size:10px;font-weight:700;margin-top:.25rem}
+
+/* Report footer */
+.rpt-footer{background:var(--teal);padding:.5rem 2rem;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,.6)}
+.rpt-footer strong{color:rgba(255,255,255,.9)}
+
+/* ── Print ── */
+@media print {
+  body{background:#fff}
+  .app{padding:0;max-width:none}
+  .topbar,.screen-nav,.btn-row,.report-controls{display:none!important}
+  .report-page{border:none;border-radius:0;box-shadow:none;page-break-after:avoid}
+  .rpt-body{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo-mark">SPRINGBOARD <span>Talent — Assessor Tool</span></div>
+    <div class="screen-badge" id="screen-badge">Setup</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 1 — SESSION SETUP
+  ══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-setup">
+    <div style="max-width:680px">
+      <div class="h1">New assessment session</div>
+      <p class="body" style="margin-bottom:2rem">Fill in the candidate details and select the role family. The tool will load the right question set and observation guides automatically.</p>
+
+      <div class="card">
+        <div class="pill pill-teal">Candidate</div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Candidate name *</label>
+            <input type="text" id="s-name" placeholder="Full name">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Assessment date *</label>
+            <input type="text" id="s-date" placeholder="13 Jun 2026">
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label">Current / last role *</label>
+            <input type="text" id="s-role" placeholder="e.g. Sr. HR Business Partner">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Years of experience</label>
+            <input type="text" id="s-yoe" placeholder="e.g. 12 years">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Assessor name *</label>
+          <input type="text" id="s-assessor" placeholder="Your name">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pill pill-blue">Target Role Family *</div>
+        <p class="body" style="margin-bottom:1rem">Select the role family that matches the candidate's target direction. This loads the functional competency set.</p>
+        <div id="role-family-list" style="display:flex;flex-direction:column;gap:8px">
+          <label class="rf-option" data-val="hr" style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s">
+            <input type="radio" name="rf" value="hr" style="margin-top:3px;accent-color:var(--teal-mid)">
+            <div><div style="font-size:14px;font-weight:600;color:var(--ink)">HR Leadership</div><div style="font-size:12px;color:var(--ink-muted)">Organisational Diagnosis · Commercial Acumen · Stakeholder Partnership</div></div>
+          </label>
+          <label class="rf-option" data-val="eng" style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s">
+            <input type="radio" name="rf" value="eng" style="margin-top:3px;accent-color:var(--teal-mid)">
+            <div><div style="font-size:14px;font-weight:600;color:var(--ink)">Engineering Leadership</div><div style="font-size:12px;color:var(--ink-muted)">Technical Credibility · Team Development · Delivery Under Ambiguity</div></div>
+          </label>
+          <label class="rf-option" data-val="strat" style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s">
+            <input type="radio" name="rf" value="strat" style="margin-top:3px;accent-color:var(--teal-mid)">
+            <div><div style="font-size:14px;font-weight:600;color:var(--ink)">Strategy & Consulting</div><div style="font-size:12px;color:var(--ink-muted)">Problem Structuring · Client & Stakeholder Management · Synthesis & Insight</div></div>
+          </label>
+          <label class="rf-option" data-val="ops" style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s">
+            <input type="radio" name="rf" value="ops" style="margin-top:3px;accent-color:var(--teal-mid)">
+            <div><div style="font-size:14px;font-weight:600;color:var(--ink)">Operations & Retail</div><div style="font-size:12px;color:var(--ink-muted)">Process Thinking · Data-Informed Decision Making · Cross-Functional Influence</div></div>
+          </label>
+          <label class="rf-option" data-val="early" style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s">
+            <input type="radio" name="rf" value="early" style="margin-top:3px;accent-color:var(--teal-mid)">
+            <div><div style="font-size:14px;font-weight:600;color:var(--ink)">Early Career (0–3 years)</div><div style="font-size:12px;color:var(--ink-muted)">Universal Core + Learning Agility</div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pill pill-gold">Pre-assessment context</div>
+        <div class="field-group">
+          <label class="field-label">Key things from intake form (paste or type)</label>
+          <textarea id="s-intake" placeholder="e.g. Laid off 3 months ago from Cloudera. Targeting Senior Engineering Manager roles. Mentioned zero attrition during acquisition as a proud moment. Location constraint: Chennai." style="min-height:90px"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Coaching notes from Lakshmi (if applicable)</label>
+          <textarea id="s-coaching-notes" placeholder="e.g. Confidence is lower than capability. Needs help articulating her TA value beyond India market. Explore PayU IPO work more."></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">3 things to specifically probe today</label>
+          <input type="text" id="s-probe1" placeholder="Probe 1" style="margin-bottom:8px">
+          <input type="text" id="s-probe2" placeholder="Probe 2" style="margin-bottom:8px">
+          <input type="text" id="s-probe3" placeholder="Probe 3">
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--teal-pale);border-color:var(--teal-light)">
+        <div class="pill pill-teal">Before you begin</div>
+        <div class="body" style="margin-bottom:.75rem">Read these three things before starting the conversation:</div>
+        <div class="observe-item"><div class="observe-icon">📋</div><div class="observe-text"><strong>Open with the framing script.</strong> Tell the candidate: "This is not an interview. There are no right answers. Speak from real situations, take your time, and be as specific as you can."</div></div>
+        <div class="observe-item"><div class="observe-icon">🎙️</div><div class="observe-text"><strong>Start with the career narrative.</strong> Ask: "Give me the arc of your career in your own words — not the CV version, the real version." Listen for 8 minutes. Do not interrupt. Note the verbs they use.</div></div>
+        <div class="observe-item"><div class="observe-icon">⚡</div><div class="observe-text"><strong>Your job is to listen, not fill forms.</strong> Keep eye contact. Take sparse notes. Score each competency immediately after the question, not at the end.</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" onclick="startSession()">Begin session →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 2 — LIVE ASSESSMENT
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-assess">
+
+    <!-- Candidate strip -->
+    <div style="background:var(--teal);border-radius:var(--r-lg);padding:.9rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em">Assessing</div>
+        <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:-.02em" id="strip-name">—</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:rgba(255,255,255,.6)" id="strip-role">—</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.6)" id="strip-rf">—</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span id="prog-label-text">Competency 1 of 7</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Competency dots nav -->
+    <div class="comp-nav" id="comp-nav"></div>
+
+    <!-- Main assessment area -->
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:1.25rem;align-items:start">
+
+      <!-- Left: question + scoring -->
+      <div>
+        <div class="card" id="comp-card">
+          <div class="pill pill-teal" id="comp-ring-label">Universal Core</div>
+          <div class="h2" id="comp-name">—</div>
+          <div class="body" id="comp-def" style="margin-bottom:1rem">—</div>
+
+          <div class="q-card" id="q-display">
+            <div class="q-num" id="q-num">Question 1 of 3</div>
+            <div class="q-text" id="q-text">—</div>
+            <div class="q-probes" id="q-probes-area">
+              <div class="q-probe-title">Follow-up probes (use if needed)</div>
+              <div id="q-probes-list"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-bottom:.75rem">
+            <button class="btn btn-secondary btn-sm" id="btn-prev-q" onclick="prevQ()">← Prev question</button>
+            <button class="btn btn-secondary btn-sm" id="btn-next-q" onclick="nextQ()">Next question →</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">STAR example — key phrases only (what they said)</label>
+            <textarea id="star-note" placeholder="e.g. 'Led Cloudera India through acquisition — zero attrition. Made uncertainty visible to team rather than absorbing it alone.'" style="min-height:80px" oninput="saveCurrentNote()"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Score this competency *</label>
+            <div class="score-row" id="score-row"></div>
+            <div class="score-legend">
+              <span class="score-lbl">1 Not demonstrated</span>
+              <span class="score-lbl" style="margin-left:6px">2 Emerging</span>
+              <span class="score-lbl" style="margin-left:6px">3 Competent ✓</span>
+              <span class="score-lbl" style="margin-left:6px">4 Strong</span>
+              <span class="score-lbl" style="margin-left:6px">5 Exceptional</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">One-line evidence statement (write this before moving on)</label>
+            <input type="text" id="evidence-note" placeholder='e.g. "Described specific decision to make acquisition uncertainty visible — produced zero attrition."' oninput="saveCurrentNote()">
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="prevComp()">← Back</button>
+            <button class="btn btn-primary" id="btn-next-comp" onclick="nextComp()">Next competency →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: observe + verb log -->
+      <div>
+        <div class="observe-panel" id="observe-panel">
+          <div class="observe-title">👁 What to observe right now</div>
+          <div id="observe-items"></div>
+        </div>
+
+        <div class="verb-log">
+          <div class="verb-log-title">Verb log — note verbs as they speak</div>
+          <div class="verb-chips" id="verb-chips"></div>
+          <div class="verb-input-row">
+            <input type="text" id="verb-input" placeholder="Type a verb, press Enter" onkeydown="addVerb(event)">
+            <button class="btn btn-secondary btn-sm" onclick="addVerbBtn()">Add</button>
+          </div>
+          <div class="verb-ref">
+            <div class="verb-ref-item"><strong>Built / Engineered</strong><br>Maker</div>
+            <div class="verb-ref-item"><strong>Fixed / Diagnosed</strong><br>Problem-solver</div>
+            <div class="verb-ref-item"><strong>Connected / Influenced</strong><br>Relator</div>
+            <div class="verb-ref-item"><strong>Coached / Grew</strong><br>Developer</div>
+            <div class="verb-ref-item"><strong>Sold / Pitched</strong><br>Persuader</div>
+            <div class="verb-ref-item"><strong>Structured / Analysed</strong><br>Systems thinker</div>
+          </div>
+        </div>
+
+        <!-- Self-scores (shown after competency 4) -->
+        <div class="card" id="self-score-card" style="display:none;margin-top:1.25rem">
+          <div class="pill pill-blue">Candidate self-scores</div>
+          <p class="body" style="margin-bottom:.75rem">Ask the candidate to rate themselves 1–5 on each competency. Enter their scores here.</p>
+          <table class="self-score-table" id="self-score-table"></table>
+        </div>
+
+        <!-- Probes reminder -->
+        <div class="card" style="margin-top:1.25rem;background:var(--teal-pale);border-color:var(--teal-light)">
+          <div class="pill pill-teal">Today's probes</div>
+          <div id="probe-reminder" style="font-size:13px;color:var(--ink-mid);line-height:1.65"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proceed to report -->
+    <div class="card" id="proceed-card" style="display:none;background:var(--green-light);border-color:#81C784;margin-top:1.25rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+        <div>
+          <div class="h3" style="color:var(--green)">All competencies scored ✓</div>
+          <div class="body">Review your scores, then proceed to generate the report.</div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="goToReport()">Generate report →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 3 — REPORT BUILDER + OUTPUT
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-report">
+
+    <div class="report-shell">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+        <div>
+          <div class="h1">Report builder</div>
+          <div class="body">Draft the insights, review, then generate the final one-page report.</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-secondary" onclick="goScreen('screen-assess')">← Back to scoring</button>
+          <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <!-- Hire readiness -->
+      <div class="card">
+        <div class="pill pill-teal">Hire-readiness verdict *</div>
+        <div class="body" style="margin-bottom:.75rem">Based on your scores — select one verdict. You can override but must provide a reason.</div>
+        <div id="rubric-summary" style="margin-bottom:1rem"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="v-now" onclick="setVerdict('now')" style="background:var(--green-light);color:var(--green);border:2px solid transparent">Ready Now</button>
+          <button class="btn btn-sm" id="v-coaching" onclick="setVerdict('coaching')" style="background:var(--teal-light);color:var(--teal);border:2px solid transparent">Ready with Coaching</button>
+          <button class="btn btn-sm" id="v-not" onclick="setVerdict('not-yet')" style="background:var(--red-light);color:var(--red);border:2px solid transparent">Not Yet Ready</button>
+        </div>
+        <div class="field-group" style="margin-top:1rem">
+          <label class="field-label">Verdict rationale (one sentence) *</label>
+          <input type="text" id="verdict-rationale" placeholder='e.g. "Strong across all universal competencies; communication coaching needed before live interviews."'>
+        </div>
+      </div>
+
+      <!-- Draft insights -->
+      <div class="card">
+        <div class="pill pill-gold">AI-drafted insights — review and edit before use</div>
+        <div class="warn">Every section below is a draft. You must edit at least one sentence in each section before the report is generated. The report reflects your judgment — not the AI's.</div>
+        <div class="btn-row" style="margin-top:.5rem;margin-bottom:1.25rem">
+          <button class="btn btn-gold" id="draft-btn" onclick="draftInsights()">
+            <span id="draft-btn-text">✦ Draft insights with AI</span>
+            <span id="draft-spinner" class="spinner" style="display:none"></span>
+          </button>
+          <span id="draft-status" class="draft-status"></span>
+        </div>
+
+        <div class="draft-section">
+          <div class="draft-label">What this person does exceptionally well</div>
+          <div class="draft-tag">DRAFT — EDIT BEFORE USE</div>
+          <textarea id="insight-strengths" placeholder="Click 'Draft insights with AI' or write directly..." style="min-height:90px" oninput="markEdited('strengths')"></textarea>
+          <div class="edit-required" id="edit-req-strengths" style="display:none">⚠ Please edit this section before generating the report</div>
+        </div>
+
+        <div class="draft-section">
+          <div class="draft-label">What the CV doesn't show — Rohit's paragraph</div>
+          <div class="draft-tag">DRAFT — EDIT BEFORE USE</div>
+          <textarea id="insight-rohit" placeholder="Write in first person: 'In my conversation with [name]...'" style="min-height:110px" oninput="markEdited('rohit')"></textarea>
+          <div class="edit-required" id="edit-req-rohit" style="display:none">⚠ Please edit this section before generating the report</div>
+        </div>
+
+        <div class="draft-section">
+          <div class="draft-label">What needs to be true for this person to thrive</div>
+          <div class="draft-tag">DRAFT — EDIT BEFORE USE</div>
+          <textarea id="insight-conditions" placeholder="Conditions for success, not weaknesses..." style="min-height:70px" oninput="markEdited('conditions')"></textarea>
+          <div class="edit-required" id="edit-req-conditions" style="display:none">⚠ Please edit this section before generating the report</div>
+        </div>
+      </div>
+
+      <!-- Generate -->
+      <div class="btn-row" style="margin-bottom:2rem">
+        <button class="btn btn-primary btn-lg" onclick="generateReport()">Generate one-page report ✦</button>
+        <span style="font-size:12px;color:var(--ink-muted)">The report will appear below. Use Print to save as PDF.</span>
+      </div>
+
+      <!-- ── THE REPORT ── -->
+      <div id="report-output" style="display:none">
+        <div class="report-page" id="report-page">
+
+          <!-- Header -->
+          <div class="rpt-header">
+            <div>
+              <div class="rpt-brand">Springboard Talent — Candidate Assessment Report</div>
+              <div class="rpt-candidate" id="rpt-name">—</div>
+              <div class="rpt-role" id="rpt-role">—</div>
+            </div>
+            <div class="rpt-verdict-box">
+              <div class="rpt-verdict-label">Hire-Readiness</div>
+              <div class="rpt-verdict-text" id="rpt-verdict-display">—</div>
+            </div>
+          </div>
+
+          <!-- Meta -->
+          <div class="rpt-meta">
+            <div class="rpt-meta-item"><strong>Assessor:</strong> <span id="rpt-assessor">—</span></div>
+            <div class="rpt-meta-item"><strong>Date:</strong> <span id="rpt-date">—</span></div>
+            <div class="rpt-meta-item"><strong>Role family:</strong> <span id="rpt-rf">—</span></div>
+            <div class="rpt-meta-item"><strong>Confidential</strong> — candidate copy first</div>
+          </div>
+
+          <!-- Body: two zones -->
+          <div class="rpt-body">
+
+            <!-- Zone 1: Human -->
+            <div class="rpt-zone1">
+              <div class="rpt-zone-label zone1-label">What we observed</div>
+
+              <div class="rpt-section">
+                <div class="rpt-section-title">What this person does exceptionally well</div>
+                <div class="rpt-section-body" id="rpt-strengths">—</div>
+              </div>
+
+              <div class="rpt-section">
+                <div class="rpt-section-title">What the CV doesn't show</div>
+                <div class="rpt-rohit" id="rpt-rohit">—</div>
+              </div>
+
+              <div class="rpt-section">
+                <div class="rpt-section-title">What needs to be true for this person to thrive</div>
+                <div class="rpt-conditions" id="rpt-conditions">—</div>
+              </div>
+            </div>
+
+            <!-- Zone 2: Evidence -->
+            <div class="rpt-zone2">
+              <div class="rpt-zone-label zone2-label">Competency evidence</div>
+
+              <table class="rpt-score-table">
+                <thead>
+                  <tr>
+                    <th style="width:30px">Score</th>
+                    <th>Competency</th>
+                    <th>Evidence</th>
+                  </tr>
+                </thead>
+                <tbody id="rpt-score-body"></tbody>
+              </table>
+
+              <div class="rpt-verdict-section">
+                <div class="rpt-section-title" style="margin-bottom:.5rem">Hire-Readiness Verdict</div>
+                <div class="rpt-verdict-row">
+                  <div class="rpt-verdict-dot" id="rpt-dot"></div>
+                  <div>
+                    <div class="rpt-verdict-word" id="rpt-verdict-word">—</div>
+                    <div class="rpt-verdict-rationale" id="rpt-verdict-rat">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coaching section -->
+          <div class="rpt-coaching">
+            <div class="rpt-coaching-label">For coaching use — self-perception gap (Lakshmi)</div>
+            <div class="rpt-gap-grid" id="rpt-gap-grid"></div>
+          </div>
+
+          <!-- Footer -->
+          <div class="rpt-footer">
+            <span>Springboard Talent Partners · <strong>Confidential</strong></span>
+            <span>Candidate sees this report before anyone else · <strong id="rpt-footer-assessor">—</strong></span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:1.5rem">
+          <button class="btn btn-primary" onclick="window.print()">Save as PDF</button>
+          <button class="btn btn-secondary" onclick="copyReport()">Copy text</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────
+const CLAUDE_API = 'https://api.anthropic.com/v1/messages';
+
+const UNIVERSAL = [
+  {
+    id:'u1', name:'Self-Awareness', ring:'Universal Core',
+    def:'Does the candidate understand their own strengths, limitations, and patterns accurately? In a transition context: do they understand what led to their current situation and what their patterns have cost them?',
+    questions:[
+      {q:'Tell me about a time when you received feedback that genuinely surprised you. What was it, and what did you do with it?', probes:['What specifically did you learn about yourself from that?','How has that changed how you approach similar situations now?','What would your closest colleague say is your biggest blind spot?','If I spoke to your last manager, what would they say about where you need to grow?']},
+      {q:'Looking back at your career trajectory — what would you do differently, and why?', probes:['What specifically drove that decision at the time?','What do you know now that you did not know then?','How are you applying that learning right now?']},
+      {q:'Describe a situation where your natural working style created friction with someone you needed to work closely with. How did you handle it?', probes:['What was it about your style that created the friction?','What did you do to adapt?','Did it work? What would you do differently?']}
+    ],
+    observe:['Listen for specificity vs. generality. "I over-engineer under pressure" = self-aware. "I work too hard sometimes" = not.','Notice: do they use I or they when describing their own patterns?','Watch for rehearsed answers — they often start with "I know I can improve on..." before you\'ve asked anything.','Best signal: unprompted acknowledgment of something that cost them.']
+  },
+  {
+    id:'u2', name:'Resilience & Adaptability', ring:'Universal Core',
+    def:'How did they actually respond to setbacks — not how do they say they respond? Look for specific actions taken, speed of stabilisation, and evidence of genuine learning applied.',
+    questions:[
+      {q:'Walk me through how you responded in the first month after losing this role. What did you do, and what was hard?', probes:['At what point did you feel yourself stabilise? What caused that?','What is the hardest part of where you are right now?','What are you doing today that you were not doing 3 months ago?']},
+      {q:'Tell me about a time earlier in your career when things went significantly off track — a project, a role, a relationship. What happened and how did you come back from it?', probes:['What did that experience teach you that you have actually applied since?','How long did it take you to recover? What shortened or lengthened that?']},
+      {q:'Describe a time when you had to completely change your approach mid-way through something important. What triggered it and what did you do?', probes:['How did you decide it was time to change approach?','What did you give up? Was that hard?','What was the outcome?']}
+    ],
+    observe:['Score is based on actions, not feelings. "Stayed positive" = 2. "Made a list of what I could control and acted on it" = 3.','Notice: how quickly do they stabilise in the conversation itself when asked a hard question?','Look for: does the setback produce genuine learning or just recovery back to baseline?','Red flag: they explain resilience primarily through support received from others.']
+  },
+  {
+    id:'u3', name:'Communication & Influence', ring:'Universal Core',
+    def:'Can they frame ideas clearly for different audiences, build credibility quickly, and navigate disagreement constructively? Also observable in how they communicate during this conversation.',
+    questions:[
+      {q:'Tell me about a time you had to convince a senior stakeholder to change their position on something they felt strongly about. What did you do?', probes:['What did you say specifically? Walk me through the actual conversation.','How did you read the room and adjust in the moment?','What would you do differently if you had that conversation again?']},
+      {q:'Describe a situation where you had to communicate bad news — to a team, a client, or a senior leader. How did you handle it?', probes:['How did you prepare for that conversation?','How did they respond? What did you do with that response?','What would you do differently?']},
+      {q:'Tell me about a time when your message was misunderstood and it had real consequences. What did you learn from it?', probes:['What was the misunderstanding specifically?','Why do you think it happened?','How has it changed how you communicate now?']}
+    ],
+    observe:['Observe their communication in this conversation — are they structured, clear, able to simplify?','Listen for: do they acknowledge others\' perspectives when describing conflict, or is their version always the right one?','Strong signal: they can explain complex situations in plain language without being asked to.','Watch: do they adapt their language when you ask a follow-up, or do they repeat the same explanation?']
+  },
+  {
+    id:'u4', name:'Ownership', ring:'Universal Core',
+    def:'Do they take genuine responsibility for outcomes — including failures — without excessive attribution to external factors? Count the ratio of "I" to "they" when they describe setbacks.',
+    questions:[
+      {q:'Tell me about a project or initiative that did not go well. What happened, and what was your role in the outcome?', probes:['What specifically did you do — not the team, not the organisation, you specifically?','What did you wish you had done differently?','How did the people around you respond to how you handled it?']},
+      {q:'Describe a time when you made a decision that turned out to be wrong. How did you handle the consequences?', probes:['How did you know it was wrong?','What exactly did you do when you realised?','What has changed in how you make decisions as a result?']},
+      {q:'Tell me about a situation where you could have escalated a problem earlier but did not. What held you back and what did you learn?', probes:['What specifically held you back?','What was the cost of the delay?','What do you do now when you sense that feeling again?']}
+    ],
+    observe:['Count I vs. they in failure stories. High ownership = more I even when others were involved.','Red flag: "the company", "the market", "my manager" dominate the explanation of failure.','Strong signal: they name the specific decision they made that contributed to the outcome.','Distinguish genuine ownership from self-flagellation — both can be present without real learning.']
+  }
+];
+
+const FUNCTIONAL = {
+  hr:[
+    {id:'f1a', name:'Organisational Diagnosis', ring:'HR Leadership',
+     def:'Can they read an organisation\'s dynamics and design HR interventions that address root causes, not symptoms?',
+     questions:[
+       {q:'Tell me about a time you identified a people or culture problem that the business had not yet recognised. How did you surface it and what happened?', probes:['How did you know it was real and not just your perception?','How did you convince the business it mattered?','What happened when you raised it?']},
+       {q:'Describe a situation where an HR intervention you designed did not produce the outcome you expected. What did you miss?', probes:['What were the signals you missed?','What would you design differently now?']},
+       {q:'Walk me through how you diagnose what is really going on in an organisation when you first join.', probes:['What data do you look for first?','Who do you talk to and in what order? Why?','What is the question you are always trying to answer?']}
+     ],
+     observe:['Do they distinguish symptoms from root causes in how they describe problems?','Listen for: systems thinking — do they describe interconnections or isolated events?','Strong signal: they can name the unspoken thing in an organisation that everyone felt but no one said.']},
+    {id:'f1b', name:'Commercial Acumen', ring:'HR Leadership',
+     def:'Do they understand how business decisions are made and can they connect HR strategy to revenue, cost, and competitive positioning?',
+     questions:[
+       {q:'Tell me about a time when you had to build a business case for an HR initiative. How did you frame it and what was the outcome?', probes:['What metrics did you use?','How did you anticipate the CFO\'s objections?','What was approved vs. what you asked for?']},
+       {q:'Describe a situation where a business leader pushed back on an HR recommendation because of cost or commercial impact. How did you handle it?', probes:['What was the cost? Did you know it going in?','How did you respond in the moment?','What did you agree to and was that the right call?']}
+     ],
+     observe:['Do they think in P&L language or just headcount/process language?','Listen for: do they use business outcomes (revenue, retention cost, time-to-hire cost) or HR outputs (engagement score, training hours)?']},
+    {id:'f1c', name:'Stakeholder Partnership', ring:'HR Leadership',
+     def:'Can they build trusted relationships with business leaders, influence without authority, and navigate HR-business tension constructively?',
+     questions:[
+       {q:'Tell me about your most challenging stakeholder relationship in a recent role. What made it difficult and how did you manage it?', probes:['What specifically did you do to build that relationship?','Where did it break down and what happened?','What would you do differently?']},
+       {q:'Describe a time when HR and the business were in direct conflict on a people decision. What did you do?', probes:['What was the conflict specifically?','How did you balance your professional view with organisational reality?','What was the outcome and how do you feel about it?']}
+     ],
+     observe:['Do they describe the relationship from the business leader\'s perspective, or only their own?','Strong signal: they can name something they changed because of a business leader\'s input — not just something they convinced them of.']}
+  ],
+  eng:[
+    {id:'f2a', name:'Technical Credibility', ring:'Engineering Leadership',
+     def:'Does the candidate have sufficient technical depth to earn team trust, participate in architectural decisions, and identify execution risk?',
+     questions:[
+       {q:'Describe a technical decision your team made that you disagreed with. How did you engage with it?', probes:['What was the technical disagreement specifically?','How did you make your case?','What happened and how do you assess the outcome now?']},
+       {q:'Tell me about a time when you had to evaluate a technology or architecture choice outside your direct expertise. How did you approach it?', probes:['What did you do to get up to speed fast enough?','How did you decide what was good enough vs. what needed more scrutiny?','What would you do differently?']}
+     ],
+     observe:['Can they explain technical tradeoffs in plain language without losing precision?','Red flag: they can\'t describe a specific technical disagreement — may mean they weren\'t credible enough to be in those conversations.']},
+    {id:'f2b', name:'Team Development', ring:'Engineering Leadership',
+     def:'Do they actively invest in growing engineers? Demonstrated through delegation, feedback, stretch assignments, and enabling ownership.',
+     questions:[
+       {q:'Tell me about an engineer on your team who was underperforming. What did you do and what was the outcome?', probes:['What specifically did you diagnose as the problem?','What did you do differently for them vs. others?','What was the outcome? What did you learn?']},
+       {q:'Describe the most significant growth you enabled in someone on your team. What specifically did you do?', probes:['What did you see in that person that others missed?','What did you actually do day to day to develop them?','Where are they now?']},
+       {q:'Tell me about a time when you had to let someone go. How did you handle it?', probes:['How long did you wait? Was that too long?','How did you prepare them for the conversation?','What did you learn about yourself from that experience?']}
+     ],
+     observe:['Do they light up when talking about people who grew under them? That\'s a real signal.','Strong indicator: they can name specific things they did that made the difference — not just "I supported them".']},
+    {id:'f2c', name:'Delivery Under Ambiguity', ring:'Engineering Leadership',
+     def:'Can they maintain execution momentum when requirements shift or dependencies are unstable? Can they create clarity for their team when the organisation cannot?',
+     questions:[
+       {q:'Describe a project where the requirements changed significantly mid-delivery. How did you keep the team moving?', probes:['How did you decide what to hold firm on vs. what to adapt?','How did you communicate the change to the team?','What was the cost and was it worth it?']},
+       {q:'Tell me about a time when you had to make a major delivery decision with incomplete information. What did you do?', probes:['What information did you wish you had?','How did you decide when you had "enough" to move?','What was the outcome?']}
+     ],
+     observe:['Listen for: do they describe what they did to create structure, or just that they "managed through it"?','Strong signal: they protected their team from organisational chaos — specific examples of absorbing uncertainty upward.']}
+  ],
+  strat:[
+    {id:'f3a', name:'Problem Structuring', ring:'Strategy & Consulting',
+     def:'Can they decompose complex problems into clear frameworks and communicate that structure to senior stakeholders?',
+     questions:[
+       {q:'Walk me through how you would approach a client who tells you "our costs are too high". What would you do in the first two weeks?', probes:['What hypotheses would you form upfront?','What data would you look for first?','How would you communicate your early view before you have all the data?']},
+       {q:'Tell me about a time when a client\'s stated problem turned out to be the wrong problem. How did you navigate that?', probes:['How did you figure out it was the wrong problem?','How did you tell the client?','What happened next?']}
+     ],
+     observe:['Do they structure their answer to the question itself as they speak? That\'s a real-time demonstration of the competency.','Listen for: MECE thinking — do they break problems into non-overlapping parts or do they just list related things?']},
+    {id:'f3b', name:'Client & Stakeholder Management', ring:'Strategy & Consulting',
+     def:'Can they build trusted relationships with senior clients, manage expectations under pressure, and distinguish the stated need from the actual need?',
+     questions:[
+       {q:'Describe your most difficult client relationship. What made it hard and how did you manage it?', probes:['What specifically was the difficulty?','What did you do that worked?','What did you do that did not work?','How did it end?']},
+       {q:'Tell me about a time when a client wanted something you knew would not work. What did you do?', probes:['How did you know it would not work?','How did you tell them?','What happened to the relationship after that?']}
+     ],
+     observe:['Can they describe the client\'s perspective as clearly as their own?','Strong signal: they can name a moment when they prioritised the client\'s actual need over keeping the relationship smooth — and it paid off.']},
+    {id:'f3c', name:'Synthesis & Insight', ring:'Strategy & Consulting',
+     def:'Can they move from data and observation to a clear point of view — and communicate it with confidence even when data is incomplete?',
+     questions:[
+       {q:'Describe a time when you had to present a recommendation with limited data. How did you handle the uncertainty?', probes:['How did you decide what was good enough to proceed on?','How did you communicate the uncertainty without undermining the recommendation?','What happened?']},
+       {q:'Tell me about a piece of analysis you led that changed the direction of a project or a client\'s thinking. What did you find and how did you communicate it?', probes:['What was surprising about what you found?','How did you decide what to emphasise?','What did you leave out and why?']}
+     ],
+     observe:['Do they distinguish correlation from causation in how they describe their findings?','Strong signal: they can describe something they found that contradicted their original hypothesis — and they changed their mind.']}
+  ],
+  ops:[
+    {id:'f4a', name:'Process Thinking', ring:'Operations & Retail',
+     def:'Can they design, improve, and manage operational processes at scale — identifying failure points and driving adoption?',
+     questions:[
+       {q:'Tell me about a process you redesigned that had significant operational impact. What was broken, what did you do, and how did you measure the result?', probes:['How did you know it was broken?','Who else was involved in the redesign?','How did you drive adoption?','How did you measure the outcome?']},
+       {q:'Describe a time when a process you owned failed at scale. What happened and what did you do?', probes:['What was the first sign it was breaking?','What did you do immediately vs. over time?','What did you learn about how to design processes for scale?']}
+     ],
+     observe:['Do they think in systems — inputs, processes, outputs, feedback loops — or just in tasks?','Strong signal: they can describe the adoption challenge, not just the design challenge. Getting people to follow a process is harder than designing it.']},
+    {id:'f4b', name:'Data-Informed Decision Making', ring:'Operations & Retail',
+     def:'Can they use data to diagnose operational problems and evaluate solutions — without being paralysed by gaps? Do they know which metrics matter and why?',
+     questions:[
+       {q:'Tell me about a time when the data was pointing one way and your instinct was pointing another. What did you do?', probes:['What was the data saying?','What was your instinct based on?','What did you decide and how did it turn out?']},
+       {q:'Describe how you typically set up metrics for an operational area you own. Give me a specific example.', probes:['How did you decide those metrics and not others?','What did you do when the metrics showed something you did not expect?','What metric do you wish you had tracked that you did not?']}
+     ],
+     observe:['Do they describe metrics as a diagnostic tool or as a reporting obligation?','Red flag: they can describe what metrics they used but cannot explain why those metrics and not others.']},
+    {id:'f4c', name:'Cross-Functional Influence', ring:'Operations & Retail',
+     def:'Can they coordinate delivery across functions without formal authority and manage competing priorities without losing momentum?',
+     questions:[
+       {q:'Describe a situation where you needed a team outside your function to change how they worked in order for your operation to succeed. How did you make that happen?', probes:['What was their resistance?','What did you do to get them to move?','What did you have to give to get what you needed?']},
+       {q:'Tell me about a time when cross-functional misalignment caused a delivery failure. What was your role and what did you learn?', probes:['What specifically broke down?','What was your responsibility in the breakdown?','What do you do now to prevent that?']}
+     ],
+     observe:['Do they describe the other function\'s perspective accurately — or just as an obstacle?','Strong signal: they can name something they gave up or compromised on to make the cross-functional relationship work.']}
+  ],
+  early:[
+    {id:'fe1', name:'Learning Agility', ring:'Early Career',
+     def:'Does the candidate demonstrate rapid skill acquisition, self-directed learning, and ability to apply new knowledge in novel contexts without being told what to learn?',
+     questions:[
+       {q:'Tell me about the fastest you have ever learned something technically complex. What did you do and how long did it take?', probes:['How did you decide how to learn it?','How did you know you had learned enough?','What did you find hardest?']},
+       {q:'Describe a project where you had to use a tool or technology you had never worked with before. How did you get up to speed?', probes:['What was your learning process specifically?','What did you prioritise?','What corners did you cut and was that okay?']},
+       {q:'Tell me about a time when your approach to learning something was not working. What did you change?', probes:['How did you know it was not working?','What did you switch to?','What does that tell you about how you learn?']}
+     ],
+     observe:['Do they describe specific learning methods — deliberate practice, building things, teaching others — or just "watching tutorials"?','Strong signal: they can describe a time they taught themselves something with no external prompt or deadline.','Watch for: do they describe failure in learning as interesting or threatening?']}
+  ]
+};
+
+// ── Session state ─────────────────────────────────────────────────────
+const S = {
+  candidate:{}, rf:'', comps:[], curComp:0, curQ:0,
+  scores:{}, notes:{}, evidence:{}, selfScores:{},
+  verbLog:[], editedSections:{strengths:false, rohit:false, conditions:false},
+  verdict:'', verdictRationale:''
+};
+
+const RF_LABELS = {hr:'HR Leadership', eng:'Engineering Leadership', strat:'Strategy & Consulting', ops:'Operations & Retail', early:'Early Career'};
+
+function $(id){ return document.getElementById(id); }
+function $v(id){ return $(id).value.trim(); }
+
+// ── Screen management ─────────────────────────────────────────────────
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  const labels = {'screen-setup':'Setup','screen-assess':'Assessment','screen-report':'Report'};
+  $('screen-badge').textContent = labels[id]||'';
+}
+
+// ── Screen 1: Start session ────────────────────────────────────────────
+function startSession(){
+  const name=$v('s-name'), date=$v('s-date'), role=$v('s-role'), assessor=$v('s-assessor');
+  const rf = document.querySelector('input[name=rf]:checked')?.value;
+  if(!name||!date||!assessor||!rf){ alert('Please fill in all required fields and select a role family.'); return; }
+  S.candidate = {name, date, role, yoe:$v('s-yoe'), assessor,
+    intake:$v('s-intake'), coachingNotes:$v('s-coaching-notes'),
+    probes:[$v('s-probe1'),$v('s-probe2'),$v('s-probe3')].filter(Boolean)};
+  S.rf = rf;
+  S.comps = [...UNIVERSAL, ...FUNCTIONAL[rf]];
+  S.curComp = 0; S.curQ = 0;
+  buildAssessScreen();
+  goScreen('screen-assess');
+}
+
+// ── Screen 2: Build assessment ────────────────────────────────────────
+function buildAssessScreen(){
+  $('strip-name').textContent = S.candidate.name;
+  $('strip-role').textContent = S.candidate.role || '—';
+  $('strip-rf').textContent = RF_LABELS[S.rf];
+  buildCompNav();
+  renderComp();
+  renderProbeReminder();
+}
+
+function buildCompNav(){
+  const nav = $('comp-nav');
+  nav.innerHTML = S.comps.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:4px">
+      <div class="comp-dot ${i===S.curComp?'active':''}" id="dot-${i}" onclick="jumpComp(${i})" title="${c.name}">${i+1}</div>
+      ${i<S.comps.length-1?'<div style="width:16px;height:1px;background:var(--border)"></div>':''}
+    </div>
+  `).join('');
+}
+
+function updateCompNav(){
+  S.comps.forEach((c,i)=>{
+    const d=$(`dot-${i}`);
+    if(!d)return;
+    d.className='comp-dot';
+    if(i===S.curComp) d.classList.add('active');
+    else if(S.scores[c.id]) d.classList.add(`scored-${S.scores[c.id]}`);
+  });
+}
+
+function renderComp(){
+  const c = S.comps[S.curComp];
+  const total = S.comps.length;
+  const pct = Math.round((S.curComp/total)*100);
+  $('prog-fill').style.width=pct+'%';
+  $('prog-pct').textContent=pct+'%';
+  $('prog-label-text').textContent=`Competency ${S.curComp+1} of ${total}`;
+
+  // Ring pill
+  const pill = $('comp-ring-label');
+  pill.textContent = c.ring;
+  pill.className = 'pill ' + (c.ring.startsWith('Universal')?'pill-teal':c.ring.startsWith('Early')?'pill-green':'pill-blue');
+
+  $('comp-name').textContent = c.name;
+  $('comp-def').textContent = c.def;
+
+  // Restore saved data
+  $('star-note').value = S.notes[c.id]||'';
+  $('evidence-note').value = S.evidence[c.id]||'';
+
+  // Score buttons
+  const sr = $('score-row');
+  sr.innerHTML = [1,2,3,4,5].map(n=>`<button class="score-btn ${S.scores[c.id]===n?`sel-${n}`:''}" onclick="setScore(${n})">${n}</button>`).join('');
+
+  renderQuestion();
+  renderObserve(c);
+  buildSelfScoreTable();
+  updateCompNav();
+
+  // Show self-score after all universal comps done
+  $('self-score-card').style.display = S.curComp >= UNIVERSAL.length-1 ? 'block' : 'none';
+
+  // Show proceed button if all scored
+  const allScored = S.comps.every(c=>S.scores[c.id]);
+  $('proceed-card').style.display = allScored ? 'block' : 'none';
+  $('btn-next-comp').textContent = S.curComp === S.comps.length-1 ? 'Finish →' : 'Next competency →';
+}
+
+function renderQuestion(){
+  const c = S.comps[S.curComp];
+  const q = c.questions[S.curQ];
+  $('q-num').textContent = `Question ${S.curQ+1} of ${c.questions.length}`;
+  $('q-text').textContent = q.q;
+  $('q-probes-list').innerHTML = q.probes.map(p=>`<div class="probe-item">${p}</div>`).join('');
+  $('btn-prev-q').disabled = S.curQ===0;
+  $('btn-next-q').disabled = S.curQ===c.questions.length-1;
+}
+
+function renderObserve(c){
+  $('observe-items').innerHTML = c.observe.map(o=>{
+    const icon = o.startsWith('Red flag')?'🚩':o.startsWith('Strong')||o.startsWith('Best')?'✅':o.startsWith('Watch')||o.startsWith('Notice')?'👁':'💡';
+    return `<div class="observe-item"><div class="observe-icon">${icon}</div><div class="observe-text">${o.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div>`;
+  }).join('');
+}
+
+function renderProbeReminder(){
+  const p = S.candidate.probes;
+  $('probe-reminder').innerHTML = p.length ? p.map((pr,i)=>`<div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink-mid)">${i+1}. ${pr}</div>`).join('') : '<div style="font-size:13px;color:var(--ink-faint)">No specific probes set</div>';
+}
+
+function buildSelfScoreTable(){
+  const tbl = $('self-score-table');
+  tbl.innerHTML = `<thead><tr><th>Competency</th><th>Candidate's score</th><th>Rohit's score</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+  UNIVERSAL.forEach(c=>{
+    const tr = document.createElement('tr');
+    const rohitScore = S.scores[c.id]||'—';
+    const existing = S.selfScores[c.id]||'';
+    tr.innerHTML = `
+      <td style="font-size:13px">${c.name}</td>
+      <td><div class="score-row" style="gap:5px">${[1,2,3,4,5].map(n=>`<button class="score-btn" style="width:32px;height:32px;font-size:13px;${S.selfScores[c.id]===n?`background:var(--teal-light);border-color:var(--teal-mid);color:var(--teal)`:''}" onclick="setSelfScore('${c.id}',${n},this)">${n}</button>`).join('')}</div></td>
+      <td><span class="score-pill sp-${rohitScore}">${rohitScore}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+}
+
+function setSelfScore(id, n, btn){
+  S.selfScores[id] = n;
+  const row = btn.closest('tr');
+  row.querySelectorAll('.score-btn').forEach((b,i)=>{
+    b.style.cssText = '';
+    if(i+1===n) b.style.cssText='background:var(--teal-light);border-color:var(--teal-mid);color:var(--teal)';
+  });
+}
+
+function prevQ(){ if(S.curQ>0){S.curQ--;renderQuestion();} }
+function nextQ(){ const c=S.comps[S.curComp]; if(S.curQ<c.questions.length-1){S.curQ++;renderQuestion();} }
+
+function jumpComp(i){ saveCurrentNote(); S.curComp=i; S.curQ=0; renderComp(); }
+
+function prevComp(){ if(S.curComp>0){ saveCurrentNote(); S.curComp--; S.curQ=0; renderComp(); } }
+function nextComp(){ saveCurrentNote(); if(S.curComp<S.comps.length-1){S.curComp++;S.curQ=0;renderComp();} else { const all=S.comps.every(c=>S.scores[c.id]); if(!all){alert('Please score all competencies before proceeding.');return;} goToReport(); } }
+
+function setScore(n){
+  const c=S.comps[S.curComp];
+  S.scores[c.id]=n;
+  $('score-row').querySelectorAll('.score-btn').forEach((b,i)=>{
+    b.className='score-btn '+(i+1===n?`sel-${i+1}`:'');
+  });
+  updateCompNav();
+  const allScored=S.comps.every(c=>S.scores[c.id]);
+  $('proceed-card').style.display=allScored?'block':'none';
+}
+
+function saveCurrentNote(){
+  const c=S.comps[S.curComp];
+  S.notes[c.id]=$('star-note').value;
+  S.evidence[c.id]=$('evidence-note').value;
+}
+
+function addVerb(e){ if(e.key==='Enter'){addVerbBtn();} }
+function addVerbBtn(){
+  const v=$('verb-input').value.trim();
+  if(!v)return;
+  S.verbLog.push(v);
+  $('verb-input').value='';
+  renderVerbs();
+}
+function removeVerb(i){ S.verbLog.splice(i,1); renderVerbs(); }
+function renderVerbs(){
+  $('verb-chips').innerHTML=S.verbLog.map((v,i)=>`<div class="verb-chip" onclick="removeVerb(${i})">${v}<span>✕</span></div>`).join('');
+}
+
+// ── Screen 3: Report ──────────────────────────────────────────────────
+function goToReport(){
+  saveCurrentNote();
+  buildRubricSummary();
+  goScreen('screen-report');
+}
+
+function buildRubricSummary(){
+  const uScores = UNIVERSAL.map(c=>S.scores[c.id]||0);
+  const uAvg = (uScores.reduce((a,b)=>a+b,0)/uScores.length).toFixed(1);
+  const fComps = FUNCTIONAL[S.rf];
+  const fScores = fComps.map(c=>S.scores[c.id]||0);
+  const fAvg = (fScores.reduce((a,b)=>a+b,0)/fScores.length).toFixed(1);
+  const saScore = S.scores['u1']||0;
+  const suggested = uAvg>=3.5&&fAvg>=3.5&&saScore>=3?'now':uAvg>=2.5&&fAvg>=2.5&&saScore>=2?'coaching':'not-yet';
+  const labels = {now:'Ready Now',coaching:'Ready with Coaching','not-yet':'Not Yet Ready'};
+  $('rubric-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;font-size:13px">
+      <div style="background:var(--surface-soft);padding:.75rem;border-radius:var(--r);border:1px solid var(--border)"><div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Universal avg</div><div style="font-size:20px;font-weight:700;color:${parseFloat(uAvg)>=3.5?'var(--green)':parseFloat(uAvg)>=2.5?'var(--teal)':'var(--red)'}">${uAvg}</div></div>
+      <div style="background:var(--surface-soft);padding:.75rem;border-radius:var(--r);border:1px solid var(--border)"><div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Functional avg</div><div style="font-size:20px;font-weight:700;color:${parseFloat(fAvg)>=3.5?'var(--green)':parseFloat(fAvg)>=2.5?'var(--teal)':'var(--red)'}">${fAvg}</div></div>
+      <div style="background:var(--surface-soft);padding:.75rem;border-radius:var(--r);border:1px solid var(--border)"><div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px">Self-Awareness</div><div style="font-size:20px;font-weight:700;color:${saScore>=3?'var(--green)':saScore===2?'var(--amber)':'var(--red)'}">${saScore||'—'}</div></div>
+    </div>
+    <div style="margin-top:.75rem;font-size:13px;color:var(--ink-mid)">Suggested verdict: <strong style="color:var(--teal)">${labels[suggested]}</strong> — based on Block 4C rubric. You can override below.</div>
+  `;
+  setVerdict(suggested);
+}
+
+function setVerdict(v){
+  S.verdict=v;
+  ['now','coaching','not'].forEach(k=>{
+    const el=$(`v-${k}`); if(el) el.style.borderColor='transparent';
+  });
+  const map = {now:'v-now',coaching:'v-coaching','not-yet':'v-not'};
+  const el=$(map[v]); if(el) el.style.borderColor='currentColor';
+}
+
+// ── AI draft ──────────────────────────────────────────────────────────
+async function draftInsights(){
+  $('draft-btn').disabled=true;
+  $('draft-btn-text').textContent='Drafting…';
+  $('draft-spinner').style.display='inline-block';
+  $('draft-status').textContent='';
+
+  const scoreLines = S.comps.map(c=>`- ${c.name}: ${S.scores[c.id]||'not scored'} — ${S.evidence[c.id]||S.notes[c.id]||'no notes'}`).join('\n');
+  const selfGaps = UNIVERSAL.map(c=>{
+    const gap=(S.selfScores[c.id]||0)-(S.scores[c.id]||0);
+    return gap?`${c.name}: candidate said ${S.selfScores[c.id]}, assessor scored ${S.scores[c.id]} (gap: ${gap>0?'+':''}${gap})`:'';
+  }).filter(Boolean).join('\n');
+
+  const prompt = `You are helping a senior talent assessor at Springboard Talent draft three sections of a candidate assessment report. Write in a professional, warm, specific tone. Avoid all generic phrases. Never use: "passionate", "dynamic", "results-driven", "team player", "go-getter", or "strong track record".
+
+CANDIDATE: ${S.candidate.name}
+TARGET ROLE FAMILY: ${RF_LABELS[S.rf]}
+CURRENT/LAST ROLE: ${S.candidate.role}
+YEARS OF EXPERIENCE: ${S.candidate.yoe}
+
+COMPETENCY SCORES AND EVIDENCE:
+${scoreLines}
+
+VERB PATTERNS NOTED: ${S.verbLog.join(', ')||'none logged'}
+SELF-PERCEPTION GAPS: ${selfGaps||'none significant'}
+KEY INTAKE CONTEXT: ${S.candidate.intake||'none provided'}
+COACHING NOTES: ${S.candidate.coachingNotes||'none provided'}
+
+Write exactly three sections, each clearly labelled:
+
+SECTION 1 - STRENGTHS (2-3 sentences, specific and evidence-based, written for a hiring leader — what specifically about this person's demonstrated behaviour makes them worth interviewing):
+
+SECTION 2 - CV DOESNT SHOW (3-5 sentences, written in first person from the assessor "In my conversation with ${S.candidate.name}..." — the specific quality only visible in conversation, not on paper):
+
+SECTION 3 - CONDITIONS (1-2 sentences, framed as conditions for success not weaknesses — what needs to be true in a role or culture for this person to perform at their best):
+
+Important: every sentence must reference something specific from the notes above. Do not pad. Do not hedge. Write what you actually mean.`;
+
+  try {
+    const res = await fetch(CLAUDE_API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text||'';
+
+    const s1 = text.match(/SECTION 1.*?:\s*([\s\S]*?)(?=SECTION 2|$)/i)?.[1]?.trim()||'';
+    const s2 = text.match(/SECTION 2.*?:\s*([\s\S]*?)(?=SECTION 3|$)/i)?.[1]?.trim()||'';
+    const s3 = text.match(/SECTION 3.*?:\s*([\s\S]*?)$/i)?.[1]?.trim()||'';
+
+    $('insight-strengths').value = s1;
+    $('insight-rohit').value = s2;
+    $('insight-conditions').value = s3;
+    $('draft-status').textContent = '✓ Draft ready — review and edit each section';
+    $('draft-status').style.color = 'var(--teal)';
+
+    // Mark as needing edit
+    S.editedSections = {strengths:false, rohit:false, conditions:false};
+    ['strengths','rohit','conditions'].forEach(k=>{
+      $(`edit-req-${k}`).style.display='block';
+    });
+  } catch(err) {
+    $('draft-status').textContent = 'AI draft failed — please write directly in the fields below.';
+    $('draft-status').style.color = 'var(--red)';
+  }
+
+  $('draft-btn').disabled=false;
+  $('draft-btn-text').textContent='✦ Re-draft insights';
+  $('draft-spinner').style.display='none';
+}
+
+function markEdited(key){
+  S.editedSections[key]=true;
+  $(`edit-req-${key}`).style.display='none';
+}
+
+// ── Generate final report ─────────────────────────────────────────────
+function generateReport(){
+  if(!S.verdict){ alert('Please select a hire-readiness verdict.'); return; }
+  if(!$v('verdict-rationale')){ alert('Please add a verdict rationale.'); return; }
+
+  const uneditedDrafts = ['strengths','rohit','conditions'].filter(k=>
+    !S.editedSections[k] && $(`insight-${k}`).value.trim()
+  );
+  if(uneditedDrafts.length){
+    if(!confirm('Some AI-drafted sections have not been edited. Are you sure you want to proceed?')) return;
+  }
+
+  // Populate report
+  $('rpt-name').textContent = S.candidate.name;
+  $('rpt-role').textContent = [S.candidate.role, S.candidate.yoe].filter(Boolean).join(' · ');
+  $('rpt-assessor').textContent = S.candidate.assessor;
+  $('rpt-date').textContent = S.candidate.date;
+  $('rpt-rf').textContent = RF_LABELS[S.rf];
+  $('rpt-footer-assessor').textContent = S.candidate.assessor;
+
+  const vLabels = {now:'Ready Now',coaching:'Ready with Coaching','not-yet':'Not Yet Ready'};
+  const vColors = {now:'verdict-now',coaching:'verdict-coaching','not-yet':'verdict-not-yet'};
+  const vDisplay = $('rpt-verdict-display');
+  vDisplay.textContent = vLabels[S.verdict];
+  vDisplay.className = 'rpt-verdict-text ' + vColors[S.verdict];
+
+  $('rpt-strengths').textContent = $v('insight-strengths')||'—';
+  $('rpt-rohit').textContent = $v('insight-rohit')||'—';
+  $('rpt-conditions').textContent = $v('insight-conditions')||'—';
+
+  // Score table
+  const tbody = $('rpt-score-body');
+  tbody.innerHTML = S.comps.map(c=>{
+    const sc=S.scores[c.id]||'—';
+    return `<tr>
+      <td><span class="score-pill sp-${sc}">${sc}</span></td>
+      <td><span class="rpt-comp-name">${c.name}</span><span class="rpt-comp-evidence" style="display:block">${c.ring}</span></td>
+      <td style="font-size:11px;color:var(--ink-mid)">${S.evidence[c.id]||S.notes[c.id]||'—'}</td>
+    </tr>`;
+  }).join('');
+
+  // Verdict
+  const dotColors={now:'dot-green',coaching:'dot-amber','not-yet':'dot-red'};
+  $('rpt-dot').className='rpt-verdict-dot '+dotColors[S.verdict];
+  $('rpt-verdict-word').textContent=vLabels[S.verdict];
+  $('rpt-verdict-rat').textContent=$v('verdict-rationale');
+
+  // Gap grid
+  const gg=$('rpt-gap-grid');
+  gg.innerHTML=UNIVERSAL.map(c=>{
+    const rohit=S.scores[c.id]||0, self=S.selfScores[c.id]||0, gap=self-rohit;
+    const gapClass=gap>1?'gap-over':gap<-1?'gap-under':'gap-ok';
+    const gapLabel=gap>1?`Over by ${gap}`:gap<-1?`Under by ${Math.abs(gap)}`:'Aligned';
+    return `<div class="rpt-gap-item"><div class="rpt-gap-comp">${c.name}</div><div class="rpt-gap-scores">Self: ${self||'—'} / Score: ${rohit||'—'}</div><div class="rpt-gap-flag ${gapClass}">${gapLabel}</div></div>`;
+  }).join('');
+
+  $('report-output').style.display='block';
+  $('report-output').scrollIntoView({behavior:'smooth'});
+}
+
+function copyReport(){
+  const text = [...document.querySelectorAll('#report-page .rpt-section-body, #report-page .rpt-rohit, #report-page .rpt-conditions')]
+    .map(el=>el.textContent).join('\n\n');
+  navigator.clipboard.writeText(text).then(()=>alert('Report text copied to clipboard.'));
+}
+
+// ── Role family option hover ─────────────────────────────────────────
+document.querySelectorAll('.rf-option').forEach(el=>{
+  el.addEventListener('change',()=>{
+    document.querySelectorAll('.rf-option').forEach(x=>x.style.borderColor='var(--border)');
+    el.style.borderColor='var(--teal-mid)';
+    el.style.background='var(--teal-pale)';
+  });
+  el.querySelector('input').addEventListener('change',()=>{
+    document.querySelectorAll('.rf-option').forEach(x=>{x.style.borderColor='var(--border)';x.style.background='';});
+    el.style.borderColor='var(--teal-mid)';
+    el.style.background='var(--teal-pale)';
+  });
+});
+
+// ── Init ──────────────────────────────────────────────────────────────
+$('s-date').value = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+</script>
+</body>
+</html>
