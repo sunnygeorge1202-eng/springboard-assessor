@@ -673,7 +673,7 @@ textarea{resize:vertical;min-height:80px;line-height:1.6}
 
 <script>
 // ── Data ─────────────────────────────────────────────────────────────
-const CLAUDE_API = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_API = 'https://script.google.com/macros/s/AKfycby21cArJx2Nuhi7qNejTwj3MSotGSsbGH9f2g3Bt5r9LJjIEL1Vhka_aiZcY5ESKYoS/exec';
 
 const UNIVERSAL = [
   {
@@ -1093,15 +1093,11 @@ Important: every sentence must reference something specific from the notes above
   try {
     const res = await fetch(CLAUDE_API, {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model:'claude-sonnet-4-6',
-        max_tokens:1000,
-        messages:[{role:'user',content:prompt}]
-      })
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ type:'draft_insights', prompt })
     });
     const data = await res.json();
-    const text = data.content?.[0]?.text||'';
+    const text = data.text||'';
 
     const s1 = text.match(/SECTION 1.*?:\s*([\s\S]*?)(?=SECTION 2|$)/i)?.[1]?.trim()||'';
     const s2 = text.match(/SECTION 2.*?:\s*([\s\S]*?)(?=SECTION 3|$)/i)?.[1]?.trim()||'';
